@@ -32,11 +32,11 @@ input[type=number]{width:5em;font:inherit;padding:6px;border-radius:8px;border:1
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 #hint{color:var(--sub);font-size:12px;padding-top:3px;height:39px;overflow:hidden}
 #pno{white-space:nowrap}
-main{flex:1;overflow:auto;padding:12px;overscroll-behavior:contain}
+main{flex:1;overflow:auto;padding:12px;overscroll-behavior:contain;touch-action:pan-x pan-y}
 #page{position:relative;margin:0 auto;background:#fff;box-shadow:0 2px 12px #0003}
 canvas,svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 svg{touch-action:none;user-select:none;-webkit-user-select:none}
-svg.pan{touch-action:auto}
+svg.pan{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
@@ -81,7 +81,7 @@ svg.pan{touch-action:auto}
 <p>開いたPDFと書き込みは、<b>この端末のブラウザ内に自動で控え</b>を取り、次に開いたとき続きから再開します（元に戻すの履歴は残りません）。残るのは最後に開いた1件だけで、別のPDFを開くと入れ替わります。大事なものは「保存」してください。</p>
 <p><b>控えを消す</b>：端末の控えを消します。人に貸す端末や共用の端末では、使い終わったら押してください。</p>
 <h3>道具</h3>
-<ul><li><b>移動</b>：画面をスクロール</li><li><b>直線</b>：ドラッグで線を引きます</li><li><b>数値で線</b>：長さと角度を入力し、始点をタップ。0°は右向きで反時計回り（90°は上向き）</li><li><b>角度</b>：端 → 頂点 → 端の順に3点タップ</li><li><b>文字</b>：置く場所をタップして入力し「OK」。入力済みの文字をタップすると直せます</li><li><b>調整</b>：線の途中をドラッグすると長さ・角度はそのままで移動。端の丸をドラッグすると長さ・角度が変わります。文字もドラッグで移動できます</li></ul>
+<ul><li><b>2本指</b>：指を開くと拡大、閉じると縮小（どの道具でも使えます）</li><li><b>移動</b>：画面をスクロール</li><li><b>直線</b>：ドラッグで線を引きます</li><li><b>数値で線</b>：長さと角度を入力し、始点をタップ。0°は右向きで反時計回り（90°は上向き）</li><li><b>角度</b>：端 → 頂点 → 端の順に3点タップ</li><li><b>文字</b>：置く場所をタップして入力し「OK」。入力済みの文字をタップすると直せます</li><li><b>調整</b>：線の途中をドラッグすると長さ・角度はそのままで移動。端の丸をドラッグすると長さ・角度が変わります。文字もドラッグで移動できます</li></ul>
 <h3>定規</h3>
 <ul><li>「直線」の状態で、定規の上の縁に沿ってドラッグ</li><li>定規の本体をドラッグすると移動、⟳をドラッグすると回転</li><li>もう一度「定規」を押すと消えます</li></ul>
 <h3>その他</h3>
@@ -271,6 +271,36 @@ ov.addEventListener('pointerup',e=>{
   drag=null;draw();
 });
 ov.addEventListener('pointercancel',()=>{drag=null;draft=null;draw()});
+
+/* ---- 2本指で拡大・縮小 ---- */
+let pinch=null;
+const two=t=>({d:Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2});
+$('main').addEventListener('touchstart',e=>{
+  if(e.touches.length!==2||!page)return;
+  // 1本目の指で始まっていた線や移動は取り消す
+  if(drag&&drag.moved){({shapes,pages}=JSON.parse(drag.before))}
+  drag=null;draft=null;draw();
+  const g=two(e.touches),r=box.getBoundingClientRect();
+  pinch={d:g.d||1,x:g.x,y:g.y,px:(g.x-r.left)/zoom,py:(g.y-r.top)/zoom,k:1};
+  box.style.transformOrigin=(g.x-r.left)+'px '+(g.y-r.top)+'px';
+},{passive:true});
+$('main').addEventListener('touchmove',e=>{
+  if(!pinch||e.touches.length<2)return;
+  if(e.cancelable)e.preventDefault();
+  const g=two(e.touches);
+  pinch.k=Math.min(5,Math.max(.3,zoom*g.d/pinch.d))/zoom;pinch.cx=g.x;pinch.cy=g.y;
+  box.style.transform=`translate(${g.x-pinch.x}px,${g.y-pinch.y}px) scale(${pinch.k})`;
+},{passive:false});
+function endPinch(e){
+  if(!pinch||e.touches.length>1)return;
+  const p=pinch;pinch=null;box.style.transform='';
+  if(p.cx===undefined)return;
+  zoom*=p.k;render();
+  const r=box.getBoundingClientRect(),m=$('main');
+  m.scrollLeft+=r.left+p.px*zoom-p.cx;m.scrollTop+=r.top+p.py*zoom-p.cy;
+}
+$('main').addEventListener('touchend',endPinch);
+$('main').addEventListener('touchcancel',endPinch);
 
 /* ---- controls ---- */
 function restyle(k,v){const s=list()[sel];if(s&&s[k]!==v){snapshot();s[k]=v}draw()}
