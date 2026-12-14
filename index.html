@@ -31,8 +31,15 @@ input[type=number]{width:5em;font:inherit;padding:6px;border-radius:8px;border:1
 #gclose{position:sticky;top:0;float:right}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 #hint{color:var(--sub);font-size:12px;padding-top:3px;height:39px;overflow:hidden}
-#pno{white-space:nowrap}
-main{flex:1;overflow:auto;padding:12px;overscroll-behavior:contain;touch-action:pan-x pan-y}
+#pno{font:inherit;font-size:13px;padding:5px;border-radius:8px;border:1px solid var(--line);background:var(--bar);color:var(--fg)}
+#wrap{flex:1;display:flex;min-height:0}
+#side{flex:none;width:104px;overflow-y:auto;overscroll-behavior:contain;background:var(--bar);border-right:1px solid var(--line);padding:6px}
+#side[hidden]{display:none}
+#side button{display:block;width:100%;padding:4px;margin-bottom:6px;font-size:12px}
+#side button[aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+#side .pic{display:block;background:#fff;overflow:hidden}
+#side canvas{position:static;width:100%;height:auto}
+main{flex:1;min-width:0;overflow:auto;padding:12px;overscroll-behavior:contain;touch-action:pan-x pan-y}
 #page{position:relative;margin:0 auto;background:#fff;box-shadow:0 2px 12px #0003}
 canvas,svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 svg{touch-action:none;user-select:none;-webkit-user-select:none}
@@ -43,10 +50,11 @@ svg.pan{touch-action:pan-x pan-y}
 <header>
 <div class="row">
 <button id="help">❓ 使い方</button>
+<button id="list" aria-pressed="false">☰ 一覧</button>
 <label class="file">📂 PDFを開く<input type="file" id="file"></label>
 <button id="save" hidden>💾 保存</button>
 <button id="wipe">🧹 控えを消す</button>
-<button id="prev" aria-label="前のページ">◀</button><span id="pno">-</span><button id="next" aria-label="次のページ">▶</button>
+<button id="prev" aria-label="前のページ">◀</button><select id="pno" aria-label="ページを選ぶ"><option>-</option></select><button id="next" aria-label="次のページ">▶</button>
 <button id="pdel" disabled>🗑 ページ削除</button>
 <button id="zout" aria-label="縮小">－</button><button id="zin" aria-label="拡大">＋</button>
 </div>
@@ -85,9 +93,10 @@ svg.pan{touch-action:pan-x pan-y}
 <h3>定規</h3>
 <ul><li>「直線」の状態で、定規の上の縁に沿ってドラッグ</li><li>定規の本体をドラッグすると移動、⟳をドラッグすると回転</li><li>もう一度「定規」を押すと消えます</li></ul>
 <h3>その他</h3>
-<ul><li><b>長さ表示・角度表示</b>：青いと表示します。描く前に切り替えると次の線に反映。「調整」で選んだ線だけを後から切り替えることもできます</li><li><b>色・線種・太さ</b>：描く前に選びます。「調整」で選んだ線は後から変更できます</li><li><b>縮尺</b>：1/100の図面なら100を入力</li><li><b>削除</b>：「調整」で選んだものを消します</li><li><b>戻す</b>：直前の操作を取り消します</li><li><b>ページ削除</b>：表示中のページを消します（2回押す）</li><li><b>◀▶</b>：ページ移動、<b>－＋</b>：縮小・拡大</li></ul>
+<ul><li><b>長さ表示・角度表示</b>：青いと表示します。描く前に切り替えると次の線に反映。「調整」で選んだ線だけを後から切り替えることもできます</li><li><b>色・線種・太さ</b>：描く前に選びます。「調整」で選んだ線は後から変更できます</li><li><b>縮尺</b>：1/100の図面なら100を入力</li><li><b>削除</b>：「調整」で選んだものを消します</li><li><b>戻す</b>：直前の操作を取り消します</li><li><b>ページ削除</b>：表示中のページを消します（2回押す）</li><li><b>◀▶</b>：ページ移動、<b>－＋</b>：縮小・拡大</li><li><b>ページ番号</b>（例：1 / 10）：押して番号を選ぶと、そのページに移ります</li><li><b>一覧</b>：左側にページの縮小画像を出します。上下にスクロールして、押すと移ります（書き込みは縮小画像には出ません）</li></ul>
 </dialog>
-<main id="main"><div id="page"><canvas id="cv"></canvas><svg id="ov"></svg></div></main>
+<div id="wrap"><nav id="side" aria-label="ページ一覧" hidden></nav>
+<main id="main"><div id="page"><canvas id="cv"></canvas><svg id="ov"></svg></div></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js" integrity="sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous"></script>
@@ -362,6 +371,49 @@ $('zout').onclick=()=>{zoom=Math.max(.3,zoom/1.3);render()};
 $('prev').onclick=()=>{commitText();if(doc&&pno>1){pno--;show()}};
 $('next').onclick=()=>{commitText();if(doc&&pno<pages.length){pno++;show()}};
 
+/* ---- ページ選択と一覧 ---- */
+let listKey='',listDoc=null,thumbs=new Map(),queue=Promise.resolve();
+const watcher=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){watcher.unobserve(e.target);thumb(e.target)}}),{root:$('side'),rootMargin:'200px'});
+function thumb(b){
+  const n=+b.dataset.n,d=doc;
+  queue=queue.then(async()=>{
+    if(!b.isConnected||d!==doc)return;
+    let c=thumbs.get(n);
+    if(!c){
+      const pg=await d.getPage(n),vp=pg.getViewport({scale:180/pg.getViewport({scale:1}).width});
+      c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+      await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+      if(d!==doc)return;thumbs.set(n,c);
+    }
+    b.firstChild.style.aspectRatio=c.width+'/'+c.height;b.firstChild.replaceChildren(c);
+  }).catch(()=>{});
+}
+function syncList(){
+  const key=pages.join();
+  if(listDoc!==doc){listDoc=doc;thumbs=new Map();listKey=''}
+  if(listKey!==key){
+    listKey=key;watcher.disconnect();
+    $('pno').replaceChildren(...pages.map((_,i)=>new Option((i+1)+' / '+pages.length,i+1)));
+    $('side').replaceChildren(...pages.map((n,i)=>{
+      const b=document.createElement('button'),pic=document.createElement('span');pic.className='pic';pic.style.aspectRatio=W+'/'+H;
+      b.dataset.n=n;b.append(pic,String(i+1));b.onclick=()=>go(i+1);watcher.observe(b);return b;
+    }));
+  }
+  $('pno').value=pno;
+  [...$('side').children].forEach((b,i)=>b.setAttribute('aria-current',i===pno-1));
+  showCurrent();
+}
+function showCurrent(){const b=$('side').children[pno-1];if(b&&!$('side').hidden)b.scrollIntoView({block:'nearest'})}
+function go(n){commitText();if(!doc||n===pno||n<1||n>pages.length)return;pno=n;$('main').scrollTo(0,0);show()}
+function setList(on){$('side').hidden=!on;$('list').setAttribute('aria-pressed',on);if(on)showCurrent()}
+$('pno').onchange=()=>go(+$('pno').value);
+$('list').onclick=()=>{
+  const on=$('side').hidden;setList(on);
+  try{localStorage.setItem('senpen-list',on?'1':'0')}catch(e){}
+  if(page){zoom=Math.min(2,($('main').clientWidth-26)/W);render()}
+};
+{let v=null;try{v=localStorage.getItem('senpen-list')}catch(e){}setList(v?v==='1':innerWidth>=700)}
+
 /* ---- pdf ---- */
 async function render(){
   const my=++seq;if(task){task.cancel();task=null}
@@ -376,7 +428,7 @@ async function render(){
 }
 async function show(){
   disarm();page=await doc.getPage(pages[pno-1]);const v=page.getViewport({scale:1});W=v.width;H=v.height;
-  pts=[];sel=-1;draft=null;$('pno').textContent=pno+' / '+pages.length;$('pdel').disabled=pages.length<2;await render();
+  pts=[];sel=-1;draft=null;syncList();$('pdel').disabled=pages.length<2;await render();
 }
 async function open(data){
   const d=await pdfjsLib.getDocument({data:data.slice(),isEvalSupported:false,cMapUrl:ASSETS+'cmaps/',cMapPacked:true,standardFontDataUrl:ASSETS+'standard_fonts/'}).promise;
