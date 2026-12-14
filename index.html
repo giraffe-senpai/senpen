@@ -43,7 +43,7 @@ svg.pan{touch-action:pan-x pan-y}
 <header>
 <div class="row">
 <button id="help">❓ 使い方</button>
-<label class="file">📂 PDFを開く<input type="file" id="file" accept="application/pdf,.pdf"></label>
+<label class="file">📂 PDFを開く<input type="file" id="file"></label>
 <button id="save" hidden>💾 保存</button>
 <button id="wipe">🧹 控えを消す</button>
 <button id="prev" aria-label="前のページ">◀</button><span id="pno">-</span><button id="next" aria-label="次のページ">▶</button>
@@ -388,7 +388,7 @@ async function open(data){
 $('file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{say('読み込み中…');await open(new Uint8Array(await f.arrayBuffer()));name=f.name;keepFile()}
-  catch(err){say('このPDFは開けませんでした（パスワード付き、または破損の可能性）')}
+  catch(err){say('開けませんでした（PDF以外、パスワード付き、または破損の可能性）')}
 };
 async function sample(){
   const {PDFDocument,rgb,StandardFonts}=PDFLib,d=await PDFDocument.create(),p=d.addPage([420,560]),f=await d.embedFont(StandardFonts.Helvetica);
